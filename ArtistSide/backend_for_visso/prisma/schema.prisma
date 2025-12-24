@@ -1,0 +1,570 @@
+// prisma/schema.prisma
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  SUPER_ADMIN
+  ADMIN
+  CLIENT
+  ARTIST
+}
+
+enum OrderStatus {
+  PENDING
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+  UPLOADED
+}
+
+enum StageStatus {
+  NOT_YET_STARTED
+  STARTED
+  COMPLETED
+  PAUSE
+  RESUME
+}
+
+enum ExternalOrderStatus {
+  PENDING_REVIEW
+  REVIEWED
+  APPROVED
+  REJECTED
+  CONVERTED
+}
+
+enum ExternalOrderPriority {
+  LOW
+  MEDIUM
+  HIGH
+  URGENT
+}
+
+enum FileCategory {
+  INPUT
+  OUTPUT
+}
+
+enum NotificationType {
+  REMINDER
+  ORDER_ASSIGNED
+  ORDER_STATUS_CHANGE
+  STAGE_CHANGE
+  COMMENT_ADDED
+  DEADLINE_APPROACHING
+  EXTERNAL_ORDER_RECEIVED
+  WORKFLOW_ASSIGNED
+  SYSTEM_ALERT
+  MENTION
+}
+
+enum NotificationPriority {
+  LOW
+  MEDIUM
+  HIGH
+  URGENT
+}
+
+enum RevisionStatus {
+  PENDING
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+}
+
+model Organisation {
+  id        String   @id @default(cuid())
+  name      String
+  email     String?  @unique
+  phone     String?
+  address   String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  users          User[]
+  lists          List[]
+  orders         Order[]
+  workflows      Workflow[]
+  stages         Stage[]
+  externalOrders ExternalOrder[]
+
+  @@map("organisations")
+}
+
+model User {
+  id             String   @id @default(cuid())
+  email          String   @unique
+  name           String?
+  password       String
+  role           Role     @default(CLIENT)
+  organisationId String
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  organisation             Organisation              @relation(fields: [organisationId], references: [id], onDelete: Cascade)
+  clientOrders             Order[]                   @relation("ClientOrders")
+  artistOrders             Order[]                   @relation("ArtistOrders")
+  lists                    List[]
+  workflows                Workflow[]
+  stageLogs                StageLog[]
+  reviewedOrders           ExternalOrder[]           @relation("ReviewedBy")
+  externalComments         ExternalOrderComment[]
+  workflowStageAssignments WorkflowStageAssignment[] @relation("WorkflowStageArtists")
+  orderComments            OrderComment[]
+  notifications            Notification[]
+  stageBreakLogs           StageBreakLog[]
+  revisionRequests         RevisionRequest[]         @relation("RevisionRequester")
+  uploadedRevisionFiles    RevisionFile[]            @relation("RevisionFileUploader")
+
+  @@map("users")
+}
+
+model List {
+  id             String   @id @default(cuid())
+  name           String
+  userId         String
+  organisationId String
+  createdAt      DateTime @default(now())
+
+  user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  organisation Organisation @relation(fields: [organisationId], references: [id], onDelete: Cascade)
+  orders       Order[]
+
+  @@map("lists")
+}
+
+model Order {
+  id                 String      @id @default(cuid())
+  title              String
+  description        String?
+  status             OrderStatus @default(PENDING)
+  isVerified         Boolean     @default(false)
+  stageStatus        StageStatus @default(NOT_YET_STARTED)
+  serviceId          String?
+  clientId           String
+  artistId           String?
+  listId             String?
+  organisationId     String
+  workflowId         String?
+  currentStageId     String?
+  tag                String?
+  startTime          DateTime?
+  endTime            DateTime?
+  scheduledStartTime DateTime?
+  scheduledEndTime   DateTime?
+  scheduled          Boolean     @default(false)
+  inList             Boolean     @default(false)
+  externalOrderId    String?     @unique
+  revisionRequestId  String?     @unique
+  createdAt          DateTime    @default(now())
+  updatedAt          DateTime    @updatedAt
+
+  client                   User                      @relation("ClientOrders", fields: [clientId], references: [id], onDelete: Cascade)
+  artist                   User?                     @relation("ArtistOrders", fields: [artistId], references: [id], onDelete: SetNull)
+  list                     List?                     @relation(fields: [listId], references: [id], onDelete: SetNull)
+  organisation             Organisation              @relation(fields: [organisationId], references: [id], onDelete: Cascade)
+  workflow                 Workflow?                 @relation(fields: [workflowId], references: [id], onDelete: SetNull)
+  currentStage             Stage?                    @relation("CurrentStage", fields: [currentStageId], references: [id], onDelete: SetNull)
+  externalOrder            ExternalOrder?            @relation(fields: [externalOrderId], references: [id])
+  revisionRequest          RevisionRequest?          @relation("ConvertedFromRevisionOrder", fields: [revisionRequestId], references: [id], onDelete: SetNull)
+  stageLogs                StageLog[]
+  workflowStageAssignments WorkflowStageAssignment[]
+  service                  Service?                  @relation(fields: [serviceId], references: [id], onDelete: SetNull)
+  comments                 OrderComment[]
+  coverImage               OrderCoverImage?
+  revisionRequests         RevisionRequest[]         @relation("OrderRevisions")
+  convertedFromRevision    RevisionRequest?          @relation("ConvertedFromRevision")
+
+  @@map("orders")
+}
+
+model Workflow {
+  id             String   @id @default(cuid())
+  name           String
+  description    String?
+  organisationId String
+  createdById    String
+  isActive       Boolean  @default(true)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  organisation   Organisation    @relation(fields: [organisationId], references: [id], onDelete: Cascade)
+  createdBy      User            @relation(fields: [createdById], references: [id], onDelete: Cascade)
+  orders         Order[]
+  workflowStages WorkflowStage[]
+  services       Service[]
+
+  @@map("workflows")
+}
+
+model Stage {
+  id             String   @id @default(cuid())
+  name           String
+  description    String?
+  color          String?
+  organisationId String
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  organisation   Organisation    @relation(fields: [organisationId], references: [id], onDelete: Cascade)
+  workflowStages WorkflowStage[]
+  currentOrders  Order[]         @relation("CurrentStage")
+  stageLogs      StageLog[]
+
+  @@map("stages")
+}
+
+model WorkflowStage {
+  id         String   @id @default(cuid())
+  workflowId String
+  stageId    String
+  order      Int
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  workflow    Workflow                  @relation(fields: [workflowId], references: [id], onDelete: Cascade)
+  stage       Stage                     @relation(fields: [stageId], references: [id], onDelete: Cascade)
+  assignments WorkflowStageAssignment[]
+
+  @@unique([workflowId, stageId])
+  @@unique([workflowId, order])
+  @@map("workflow_stages")
+}
+
+model WorkflowStageAssignment {
+  id              String   @id @default(cuid())
+  orderId         String
+  workflowStageId String
+  artistId        String
+  isActive        Boolean  @default(true)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  order         Order         @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  workflowStage WorkflowStage @relation(fields: [workflowStageId], references: [id], onDelete: Cascade)
+  artist        User          @relation("WorkflowStageArtists", fields: [artistId], references: [id], onDelete: Cascade)
+
+  @@unique([orderId, workflowStageId])
+  @@index([orderId])
+  @@index([workflowStageId])
+  @@index([artistId])
+  @@map("workflow_stage_assignments")
+}
+
+model StageLog {
+  id        String      @id @default(cuid())
+  orderId   String
+  stageId   String
+  userId    String
+  status    StageStatus
+  startTime DateTime    @default(now())
+  endTime   DateTime?
+  notes     String?
+  createdAt DateTime    @default(now())
+  updatedAt DateTime    @updatedAt
+
+  order          Order           @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  stage          Stage           @relation(fields: [stageId], references: [id], onDelete: Cascade)
+  user           User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  stageBreakLogs StageBreakLog[]
+
+  @@index([orderId])
+  @@index([stageId])
+  @@index([userId])
+  @@map("stage_logs")
+}
+
+model ExternalOrder {
+  id                  String                @id @default(cuid())
+  externalOrderId     Int                   @unique
+  externalOrderNumber String                @unique
+  title               String
+  description         String?
+  originalStatus      String
+  priority            ExternalOrderPriority @default(MEDIUM)
+  status              ExternalOrderStatus   @default(PENDING_REVIEW)
+  currentVersion      Int                   @default(1)
+  revisionCount       Int                   @default(0)
+  deadline            DateTime?
+  completedAt         DateTime?
+  externalCreatedAt   DateTime
+  externalUpdatedAt   DateTime?
+  receivedAt          DateTime              @default(now())
+  reviewedAt          DateTime?
+  reviewedById        String?
+  convertedAt         DateTime?
+  organisationId      String
+  serviceId           String? // ADD THIS
+
+  clientExternalId Int
+  clientFullName   String
+  clientEmail      String
+  clientRole       String
+
+  artistExternalId Int?
+  artistFullName   String?
+  artistEmail      String?
+  artistRole       String?
+
+  organisation     Organisation            @relation(fields: [organisationId], references: [id], onDelete: Cascade)
+  reviewedBy       User?                   @relation("ReviewedBy", fields: [reviewedById], references: [id])
+  service          Service?                @relation(fields: [serviceId], references: [id], onDelete: SetNull) // ADD THIS
+  convertedOrder   Order?
+  referenceLinks   ExternalReferenceLink[]
+  files            ExternalOrderFile[]
+  comments         ExternalOrderComment[]
+  revisionRequests RevisionRequest[]       @relation("ExternalOrderRevisions")
+
+  @@index([externalOrderId])
+  @@index([externalOrderNumber])
+  @@index([status])
+  @@index([organisationId])
+  @@index([reviewedById])
+  @@index([serviceId]) // ADD THIS
+  @@map("external_orders")
+}
+
+model ExternalReferenceLink {
+  id              String   @id @default(cuid())
+  externalLinkId  Int
+  externalOrderId String
+  url             String
+  description     String?
+  createdAt       DateTime
+
+  externalOrder ExternalOrder @relation(fields: [externalOrderId], references: [id], onDelete: Cascade)
+
+  @@index([externalOrderId])
+  @@map("external_reference_links")
+}
+
+model ExternalOrderFile {
+  id              String       @id @default(cuid())
+  externalFileId  Int
+  externalOrderId String
+  fileName        String
+  fileType        String?
+  fileSize        BigInt?
+  storageUrl      String
+  fileCategory    FileCategory @default(INPUT)
+  uploadedBy      Int
+  createdAt       DateTime
+
+  externalOrder ExternalOrder @relation(fields: [externalOrderId], references: [id], onDelete: Cascade)
+
+  @@index([externalOrderId])
+  @@index([fileCategory])
+  @@map("external_order_files")
+}
+
+model ExternalOrderComment {
+  id              String   @id @default(cuid())
+  externalOrderId String
+  userId          String
+  comment         String
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  externalOrder ExternalOrder @relation(fields: [externalOrderId], references: [id], onDelete: Cascade)
+  user          User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([externalOrderId])
+  @@index([userId])
+  @@map("external_order_comments")
+}
+
+model Service {
+  id              String   @id @default(cuid())
+  serviceUniqueId String   @unique
+  serviceName     String
+  workflowId      String
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  workflow         Workflow          @relation(fields: [workflowId], references: [id], onDelete: Cascade)
+  orders           Order[]
+  externalOrders   ExternalOrder[]
+  revisionRequests RevisionRequest[]
+
+  @@index([serviceUniqueId])
+  @@map("services")
+}
+
+model OrderComment {
+  id        String   @id @default(cuid())
+  orderId   String
+  userId    String
+  comment   String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  mentions  String[] @default([])
+
+  order       Order                    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  user        User                     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  attachments OrderCommentAttachment[]
+
+  @@index([orderId])
+  @@index([userId])
+  @@map("order_comments")
+}
+
+model Notification {
+  id       String               @id @default(cuid())
+  userId   String
+  type     NotificationType
+  priority NotificationPriority @default(MEDIUM)
+  title    String
+  message  String
+  isRead   Boolean              @default(false)
+  readAt   DateTime?
+
+  // Optional reference fields for linking to related entities
+  orderId         String?
+  externalOrderId String?
+  workflowId      String?
+  stageId         String?
+
+  // Optional metadata as JSON
+  metadata Json?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relations
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([userId, isRead])
+  @@index([createdAt])
+  @@index([type])
+  @@map("notifications")
+}
+
+model OrderCoverImage {
+  id        String   @id @default(cuid())
+  orderId   String   @unique
+  imageUrl  String
+  imageName String
+  fileSize  BigInt?
+  mimeType  String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@index([orderId])
+  @@map("order_cover_images")
+}
+
+model StageBreakLog {
+  id         String    @id @default(cuid())
+  stageLogId String
+  userId     String
+  pauseTime  DateTime  @default(now())
+  resumeTime DateTime?
+  duration   Int? // store total seconds or milliseconds
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  stageLog StageLog @relation(fields: [stageLogId], references: [id], onDelete: Cascade)
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([stageLogId])
+  @@index([userId])
+  @@map("stage_break_logs")
+}
+
+model OrderCommentAttachment {
+  id        String   @id @default(cuid())
+  commentId String
+  fileName  String
+  fileUrl   String
+  fileSize  BigInt?
+  mimeType  String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  comment OrderComment @relation(fields: [commentId], references: [id], onDelete: Cascade)
+
+  @@index([commentId])
+  @@map("order_comment_attachments")
+}
+
+model RevisionRequest {
+  id              String         @id @default(cuid())
+  orderId         String?
+  externalOrderId String?
+  serviceId       String?
+  requestedBy     String
+  revisionNotes   String         @db.Text
+  forVersion      Int
+  nextVersion     Int
+  status          RevisionStatus @default(PENDING)
+  converted       Boolean        @default(false)
+  convertedOrderId String?       @unique
+  createdAt       DateTime       @default(now())
+  completedAt     DateTime?
+  updatedAt       DateTime       @updatedAt
+
+  order                  Order?                  @relation("OrderRevisions", fields: [orderId], references: [id], onDelete: Cascade)
+  externalOrder          ExternalOrder?          @relation("ExternalOrderRevisions", fields: [externalOrderId], references: [id], onDelete: Cascade)
+  service                Service?                @relation(fields: [serviceId], references: [id], onDelete: SetNull)
+  requester              User                    @relation("RevisionRequester", fields: [requestedBy], references: [id], onDelete: Cascade)
+  convertedOrder         Order?                  @relation("ConvertedFromRevision", fields: [convertedOrderId], references: [id], onDelete: SetNull)
+  convertedToOrder       Order?                  @relation("ConvertedFromRevisionOrder")
+  revisionFiles          RevisionFile[]
+  revisionReferenceLinks RevisionReferenceLink[]
+
+  @@index([orderId])
+  @@index([externalOrderId])
+  @@index([serviceId])
+  @@index([requestedBy])
+  @@index([status])
+  @@index([createdAt])
+  @@index([converted])
+  @@index([convertedOrderId])
+  @@map("revision_requests")
+}
+
+model RevisionFile {
+  id                String   @id @default(cuid())
+  revisionRequestId String
+  fileName          String
+  fileType          String?
+  fileSize          BigInt?
+  storageUrl        String   @db.Text
+  storageKey        String
+  description       String?
+  uploadedBy        String
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  revisionRequest RevisionRequest @relation(fields: [revisionRequestId], references: [id], onDelete: Cascade)
+  uploader        User            @relation("RevisionFileUploader", fields: [uploadedBy], references: [id], onDelete: Cascade)
+
+  @@index([revisionRequestId])
+  @@index([uploadedBy])
+  @@map("revision_files")
+}
+
+model RevisionReferenceLink {
+  id                String   @id @default(cuid())
+  revisionRequestId String
+  url               String   @db.Text
+  description       String?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  revisionRequest RevisionRequest @relation(fields: [revisionRequestId], references: [id], onDelete: Cascade)
+
+  @@index([revisionRequestId])
+  @@map("revision_reference_links")
+}

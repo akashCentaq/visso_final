@@ -1,0 +1,59 @@
+{
+  "organization": {
+    "id": "org_123456",
+    "name": "Example Organization",
+    "contact_email": "contact@example.com",
+    "contact_phone": "+1234567890",
+    "address": "123 Main Street, City, Country"
+  },
+  "requester": {
+    "id": "user_789",
+    "email": "client@example.com",
+    "full_name": "John Doe",
+    "role": "client"
+  },
+  "external_order_id": "order_ext_12345",
+  "service": {
+    "service_unique_id": "service_001",
+    "service_name": "Logo Design"
+  },
+  "revision_notes": "Please change the color scheme to blue and adjust the font size. The current red color doesn't match our brand guidelines.",
+  "for_version": 1,
+  "next_version": 2,
+  "reference_links": [
+    {
+      "url": "https://example.com/brand-colors",
+      "description": "Brand color palette reference"
+    },
+    {
+      "url": "https://example.com/font-guide",
+      "description": "Typography guidelines"
+    }
+  ],
+  "files": [
+    {
+      "file_name": "revision_feedback.pdf",
+      "file_type": "application/pdf",
+      "file_size": 1024000,
+      "storage_url": "https://storage.example.com/files/revision_feedback.pdf",
+      "storage_key": "revisions/2025/12/revision_feedback.pdf",
+      "description": "Detailed feedback document with annotations"
+    },
+    {
+      "file_name": "color_reference.jpg",
+      "file_type": "image/jpeg",
+      "file_size": 512000,
+      "storage_url": "https://storage.example.com/files/color_reference.jpg",
+      "storage_key": "revisions/2025/12/color_reference.jpg",
+      "description": "Visual reference for preferred colors"
+    },
+    {
+      "file_name": "previous_version.png",
+      "file_type": "image/png",
+      "file_size": 2048000,
+      "storage_url": "https://storage.example.com/files/previous_version.png",
+      "storage_key": "revisions/2025/12/previous_version.png",
+      "description": "Previous version for comparison"
+    }
+  ]
+}

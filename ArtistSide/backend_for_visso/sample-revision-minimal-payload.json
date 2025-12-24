@@ -1,0 +1,14 @@
+{
+  "organization": {
+    "id": "org_123",
+    "name": "My Organization",
+    "contact_email": "contact@myorg.com"
+  },
+  "requester": {
+    "id": "user_456",
+    "email": "requester@example.com",
+    "full_name": "Jane Smith",
+    "role": "client"
+  },
+  "revision_notes": "Please make the logo bigger and change the text color to black"
+}

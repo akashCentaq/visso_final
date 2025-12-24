@@ -1,0 +1,73 @@
+# Node.js
+node_modules/
+dist/
+build/
+.next/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.sqlite3
+
+# Prisma
+ArtistSide/backend_for_visso/prisma/generated/
+ArtistSide/backend_for_visso/prisma/migrations/
+
+# Environment files
+*.env
+*.env.*
+
+# Logs
+*.log
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Redis
+*.rdb
+
+# Misc
+*.swp
+*.swo
+
+# Frontend
+frontend_for_visso/.next/
+frontend_for_visso/node_modules/
+ClientSide/visso_first_version/frontend/node_modules/
+ClientSide/visso_first_version/frontend/dist/
+
+# Dump files
+ArtistSide/backend_for_visso/dump.rdb
+
+# Ignore test outputs
+*.coverage
+coverage/
+
+# Ignore local config
+config/local.*
+
+# Ignore public assets
+frontend_for_visso/public/
+ClientSide/visso_first_version/frontend/public/
+
+# Ignore IDE files
+.vscode/
+.idea/
+
+# Ignore backups
+*.bak
+
+# Ignore database dumps
+*.sql
+
+# Ignore package locks
+package-lock.json
+yarn.lock
+pnpm-lock.yaml
+
+# Ignore generated files
+*.generated.js
+*.generated.ts
