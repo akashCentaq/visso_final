@@ -219,7 +219,7 @@ class OrganizationService {
       if (description) formData.append('description', description)
       formData.append('is_public', (isPublic ?? true).toString())
 
-      const apiBaseUrl = import.meta.env.VITE_API_BASE_URL || 'http://192.168.18.92:5050'
+      const apiBaseUrl = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5050'
       const token = localStorage.getItem('access_token') || localStorage.getItem('auth_token')
 
       // Upload with progress tracking

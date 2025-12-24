@@ -8,7 +8,7 @@
 
 const { io } = require("socket.io-client");
 
-const BACKEND_URL = process.env.BACKEND_URL || "http://192.168.18.92:8000";
+const BACKEND_URL = process.env.BACKEND_URL || "http://localhost:8000";
 const colors = {
   reset: "\x1b[0m",
   green: "\x1b[32m",

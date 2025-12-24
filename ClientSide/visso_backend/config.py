@@ -52,7 +52,7 @@ class Config:
     EXTERNAL_API_KEY = os.environ.get('EXTERNAL_API_KEY') or 'your-secure-api-key-here'
     
     # External server configuration for advertisement notifications
-    EXTERNAL_SERVER_URL = os.environ.get('EXTERNAL_SERVER_URL') or 'http://192.168.18.92:8000'
+    EXTERNAL_SERVER_URL = os.environ.get('EXTERNAL_SERVER_URL') or 'http://localhost:8000'
     EXTERNAL_SERVER_MARK_UPLOADED_ENDPOINT = '/api/externalOrder/mark-uploaded'
     
     # File upload settings

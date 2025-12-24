@@ -1,7 +1,7 @@
 import axios, { type AxiosInstance, type AxiosRequestConfig, type AxiosResponse } from 'axios'
 import router from '@/router'
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://192.168.18.92:5050'
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5050'
 
 class ApiClient {
   private client: AxiosInstance

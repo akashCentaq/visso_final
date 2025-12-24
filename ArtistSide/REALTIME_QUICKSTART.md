@@ -50,7 +50,8 @@ Look for these logs:
 ```
 ✅ Redis client connected successfully
 ✅ Socket.IO server initialized with Redis adapter
-🚀 Server running at http://192.168.18.92:8000
+🚀 Server running at http://localhost:8000
+
 ```
 
 ### 3. Start Frontend

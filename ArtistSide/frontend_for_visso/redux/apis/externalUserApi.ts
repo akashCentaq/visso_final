@@ -74,7 +74,7 @@ export interface DeactivateUserResponse {
 export const externalUserApi = createApi({
   reducerPath: 'externalUserApi',
   baseQuery: fetchBaseQuery({ 
-    baseUrl: process.env.NEXT_PUBLIC_EXTERNAL_API_URL || 'http://192.168.18.92:5050',
+    baseUrl: process.env.NEXT_PUBLIC_EXTERNAL_API_URL || 'http://localhost:5050',
     prepareHeaders: (headers) => {
       const apiKey = process.env.NEXT_PUBLIC_EXTERNAL_API_KEY;
       if (apiKey) {

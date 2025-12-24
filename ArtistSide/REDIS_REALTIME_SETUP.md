@@ -52,7 +52,7 @@ You should see:
 ✅ Redis publisher connected
 ✅ Redis subscriber connected
 ✅ Socket.IO server initialized with Redis adapter
-🚀 Server running at http://192.168.18.92:8000
+🚀 Server running at http://localhost:8000
 🔌 Socket.IO server ready
 ```
 
@@ -62,8 +62,8 @@ You should see:
 Create/update `.env.local` in the frontend:
 
 ```env
-NEXT_PUBLIC_API_URL=http://192.168.18.92:8000
-NEXT_PUBLIC_BACKEND_URL=http://192.168.18.92:8000
+NEXT_PUBLIC_API_URL=http://localhost:8000
+NEXT_PUBLIC_BACKEND_URL=http://localhost:8000
 ```
 
 ### 2. Start Frontend Server

@@ -8,7 +8,7 @@ import type { RootState } from './store';
  * Automatically adds the JWT token to all requests
  */
 export const baseQueryWithAuth = fetchBaseQuery({
-  baseUrl: 'http://192.168.18.92:5050/api',
+  baseUrl: process.env.NEXT_PUBLIC_EXTERNAL_API_URL || 'http://localhost:5050/api',
   prepareHeaders: (headers, { getState }) => {
     // Get token from the auth state
     const token = (getState() as RootState).auth.token;

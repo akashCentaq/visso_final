@@ -11,7 +11,7 @@ logger = logging.getLogger(__name__)
 
 # Configuration for external server
 # TODO: Move these to environment variables or config file
-EXTERNAL_SERVER_URL = "http://192.168.18.92:8000/api/externalOrder/webhook"  # Replace with actual URL
+EXTERNAL_SERVER_URL = f"{EXTERNAL_SERVER_URL}api/externalOrder/webhook"  # Replace with actual URL
 EXTERNAL_SERVER_TIMEOUT = 10  # seconds
 EXTERNAL_SERVER_API_KEY = "your-api-key-here"  # Replace with actual API key if needed
 

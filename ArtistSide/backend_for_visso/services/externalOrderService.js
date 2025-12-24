@@ -652,7 +652,7 @@ exports.convertToOrder = async (externalOrderId, userId, organisationId, additio
   }).then(async (order) => {
     // After successful transaction, notify external server
     try {
-      const externalApiBaseUrl = process.env.EXTERNAL_SERVICE_URL?.replace('/services/external', '') || 'http://192.168.18.92:5050';
+      const externalApiBaseUrl = process.env.EXTERNAL_SERVICE_URL?.replace('/services/external', '') || 'http://localhost:5050';
       const externalApiKey = process.env.EXTERNAL_SERVICE_API_KEY || 'your-secure-random-api-key-here';
       const externalOrderIdValue = externalOrderNumber || externalOrderId;
       console.log('i am order number', externalOrderNumber)

@@ -8,6 +8,7 @@ dotenv.config();
 
 const app = express();
 const PORT = process.env.PORT || 8000;
+const ServerURL = process.env.BACKEND_URL || `http://localhost:${PORT}`;
 
 // Create HTTP server
 const httpServer = http.createServer(app);
@@ -37,6 +38,6 @@ app.get("/", (req, res) => {
 });
 
 httpServer.listen(PORT, "0.0.0.0", () => {
-    console.log(`🚀 Server running at http://192.168.18.92:${PORT}`);
+    console.log(`🚀 Server running at ${ServerURL}`);
     console.log(`🔌 Socket.IO server ready`);
 });

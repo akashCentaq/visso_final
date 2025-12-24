@@ -6,7 +6,7 @@
 const axios = require('axios');
 
 // Configuration
-const BASE_URL = 'http://192.168.18.92:8000'; // Update with your server URL
+const BASE_URL = `${process.env.BACKEND_URL || 'http://localhost:8000'}`; // Update with your server URL
 const API_KEY = 'your-secure-random-api-key-here'; // Update with your actual API key
 const EXTERNAL_ORDER_NUMBER = 'ORD-000004'; // Update with actual external order number to test
 

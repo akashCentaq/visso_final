@@ -90,7 +90,7 @@ Use this checklist to ensure everything is configured correctly.
   ✅ Redis publisher connected
   ✅ Redis subscriber connected
   ✅ Socket.IO server initialized with Redis adapter
-  🚀 Server running at http://192.168.18.92:8000
+  🚀 Server running at http://localhost:8000
   🔌 Socket.IO server ready
   ```
 
@@ -123,8 +123,8 @@ Use this checklist to ensure everything is configured correctly.
 
 - [ ] Add/verify configuration in `.env.local`:
   ```env
-  NEXT_PUBLIC_API_URL=http://192.168.18.92:8000
-  NEXT_PUBLIC_BACKEND_URL=http://192.168.18.92:8000
+  NEXT_PUBLIC_API_URL=http://localhost:8000
+  NEXT_PUBLIC_BACKEND_URL=http://localhost:8000
   ```
 
 ### 3. Verify Frontend Files

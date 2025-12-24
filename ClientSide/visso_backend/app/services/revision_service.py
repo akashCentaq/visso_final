@@ -132,7 +132,7 @@ def create_revision_request(advertisement_id, user_id, data):
         import requests
         import os
         
-        webhook_url = os.getenv('NODEJS_WEBHOOK_URL', 'http://192.168.18.92:8000/api/revisions/webhook')
+        webhook_url = os.getenv('NODEJS_WEBHOOK_URL', 'http://localhost:8000/api/revisions/webhook')
         
         # Get organization details
         from app.models.organization_model import Organization

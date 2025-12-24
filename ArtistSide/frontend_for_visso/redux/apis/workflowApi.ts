@@ -149,7 +149,7 @@ export interface RemoveStageFromWorkflowResponse {
 export const workflowApi = createApi({
   reducerPath: 'workflowApi',
   baseQuery: fetchBaseQuery({ 
-    baseUrl: process.env.NEXT_PUBLIC_API_URL || 'http://192.168.18.92:8000/api',
+    baseUrl: process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000/api',
     prepareHeaders: (headers, { getState }) => {
       const token = (getState() as RootState).auth.token || localStorage.getItem('token');
       if (token) {

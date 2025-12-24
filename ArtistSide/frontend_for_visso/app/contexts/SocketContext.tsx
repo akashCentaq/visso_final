@@ -33,7 +33,7 @@ export const SocketProvider: React.FC<SocketProviderProps> = ({ children }) => {
 
   useEffect(() => {
     // Initialize Socket.IO connection
-    const socketInstance = io(process.env.NEXT_PUBLIC_BACKEND_URL || 'http://192.168.18.92:8000', {
+    const socketInstance = io(process.env.NEXT_PUBLIC_BACKEND_URL || 'http://localhost:8000', {
       transports: ['websocket', 'polling'],
       reconnection: true,
       reconnectionDelay: 1000,

@@ -256,7 +256,7 @@ function OrdersPage() {
 
     try {
       const response = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL || 'http://192.168.18.92:5050'}/stage-logs/order/${orderId}`,
+        `${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5050'}/stage-logs/order/${orderId}`,
         {
           headers: {
             'Authorization': `Bearer ${localStorage.getItem('token')}`,

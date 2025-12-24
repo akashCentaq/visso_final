@@ -55,7 +55,7 @@ export interface VerifyTokenResponse {
 export const authApi = createApi({
   reducerPath: 'authApi',
   baseQuery: fetchBaseQuery({ 
-    baseUrl: process.env.NEXT_PUBLIC_API_URL || 'http://192.168.18.92:8000/api',
+    baseUrl: process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000/api',
     prepareHeaders: (headers, { getState }) => {
       // Get token from localStorage or your auth slice
       const token = localStorage.getItem('token');

@@ -89,7 +89,7 @@ export interface DeleteAssignmentResponse {
 export const workflowStageAssignmentApi = createApi({
   reducerPath: 'workflowStageAssignmentApi',
   baseQuery: fetchBaseQuery({ 
-    baseUrl: process.env.NEXT_PUBLIC_API_URL || 'http://192.168.18.92:8000/api',
+    baseUrl: process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000/api',
     prepareHeaders: (headers, { getState }) => {
       const token = (getState() as RootState).auth.token || localStorage.getItem('token');
       if (token) {

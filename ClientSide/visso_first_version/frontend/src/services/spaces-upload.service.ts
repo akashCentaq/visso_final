@@ -20,7 +20,7 @@ export interface UploadResult {
 class SpacesUploadService {
   // Base URL for your Flask backend API
   private getApiBaseUrl(): string {
-    return import.meta.env.VITE_API_BASE_URL || 'http://192.168.18.92:5050/api'
+    return import.meta.env.VITE_API_BASE_URL || 'http://localhost:5050/api'
   }
 
   /**

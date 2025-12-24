@@ -73,7 +73,7 @@ export interface DeactivateOrganizationResponse {
 export const organizationApi = createApi({
   reducerPath: 'organizationApi',
   baseQuery: fetchBaseQuery({ 
-    baseUrl: process.env.NEXT_PUBLIC_EXTERNAL_API_URL || 'http://192.168.18.92:8000/api',
+    baseUrl: process.env.NEXT_PUBLIC_EXTERNAL_API_URL || 'http://localhost:8000/api',
     prepareHeaders: (headers) => {
       const apiKey = process.env.NEXT_PUBLIC_EXTERNAL_API_KEY;
       if (apiKey) {

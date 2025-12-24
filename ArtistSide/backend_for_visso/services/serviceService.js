@@ -239,7 +239,7 @@ exports.create = async (data, createdBy) => {
   });
   
   try {
-    const externalApiUrl = process.env.EXTERNAL_SERVICE_URL || 'http://192.168.18.92:5050/services/external';
+    const externalApiUrl = process.env.EXTERNAL_SERVICE_URL || 'http://localhost:5050/services/external';
     const externalApiKey = process.env.EXTERNAL_SERVICE_API_KEY || 'your-secure-random-api-key-here';
     
     await axios.post(externalApiUrl, {
@@ -308,7 +308,7 @@ exports.updateById = async (id, updateData) => {
   });
   
   try {
-    const externalApiUrl = process.env.EXTERNAL_SERVICE_URL || 'http://192.168.18.92:5050/services/external';
+    const externalApiUrl = process.env.EXTERNAL_SERVICE_URL || 'http://localhost:5050/services/external';
     const externalApiKey = process.env.EXTERNAL_SERVICE_API_KEY || 'your-secure-random-api-key-here';
     
     const externalUpdateData = {};
@@ -347,7 +347,7 @@ exports.deleteById = async (id) => {
   });
   
   try {
-    const externalApiUrl = process.env.EXTERNAL_SERVICE_URL || 'http://192.168.18.92:5050/services/external';
+    const externalApiUrl = process.env.EXTERNAL_SERVICE_URL || 'http://localhost:5050/services/external';
     const externalApiKey = process.env.EXTERNAL_SERVICE_API_KEY || 'your-secure-random-api-key-here';
     
     await axios.delete(`${externalApiUrl}/${service.serviceUniqueId}`, {
